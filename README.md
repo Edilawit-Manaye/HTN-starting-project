@@ -105,6 +105,135 @@ This demonstrates that local feasibility does not guarantee mission success. The
 
 `tests/test_bonus_scenarios.py` checks the seven bonus scenarios, including store gathering, stranded rafts, return-only plans, bridge preference, and a second-mission case.
 
+## Verification results and demonstration
+
+Environment: Python 3.14.5, commit `77b2eb4`. All commands were run from the project root. Outputs below are from the actual runs.
+
+### Test suite
+
+```text
+$ python -m unittest discover -s tests -v
+test_existing_bridge_is_preferred (test_bonus_scenarios.BonusScenarioTests.test_existing_bridge_is_preferred) ... ok
+test_extra_scenarios_supplies_mission (test_bonus_scenarios.BonusScenarioTests.test_extra_scenarios_supplies_mission) ... ok
+test_greedy_fails_on_store_surplus (test_bonus_scenarios.BonusScenarioTests.test_greedy_fails_on_store_surplus) ... ok
+test_repair_mission_from_store (test_bonus_scenarios.BonusScenarioTests.test_repair_mission_from_store) ... ok
+test_return_only_plan (test_bonus_scenarios.BonusScenarioTests.test_return_only_plan) ... ok
+test_store_raft_roundtrip (test_bonus_scenarios.BonusScenarioTests.test_store_raft_roundtrip) ... ok
+test_store_surplus_forces_backtracking_to_repair (test_bonus_scenarios.BonusScenarioTests.test_store_surplus_forces_backtracking_to_repair) ... ok
+test_backtracking_trace (test_planner.PlannerTests.test_backtracking_trace) ... ok
+test_greedy_comparison (test_planner.PlannerTests.test_greedy_comparison) ... ok
+test_planner_contract (test_planner.PlannerTests.test_planner_contract) ... ok
+test_public_scenarios (test_planner.PlannerTests.test_public_scenarios) ... ok
+test_search_safeguards (test_planner.PlannerTests.test_search_safeguards) ... ok
+test_second_mission (test_planner.PlannerTests.test_second_mission) ... ok
+test_crossings_both_directions (test_simulator.SimulatorTests.test_crossings_both_directions) ... ok
+test_every_precondition_and_failure_preserves_input (test_simulator.SimulatorTests.test_every_precondition_and_failure_preserves_input) ... ok
+test_loader_rejects_bad_schema (test_simulator.SimulatorTests.test_loader_rejects_bad_schema) ... ok
+test_mission_requires_both_conditions (test_simulator.SimulatorTests.test_mission_requires_both_conditions) ... ok
+test_public_scenarios (test_simulator.SimulatorTests.test_public_scenarios) ... ok
+test_rope_trap_is_a_simulation_failure (test_simulator.SimulatorTests.test_rope_trap_is_a_simulation_failure) ... ok
+test_state_rejects_invalid_values (test_simulator.SimulatorTests.test_state_rejects_invalid_values) ... ok
+test_store_one_material_and_empty_after_transfer (test_simulator.SimulatorTests.test_store_one_material_and_empty_after_transfer) ... ok
+test_trace_events (test_simulator.SimulatorTests.test_trace_events) ... ok
+test_valid_actions_and_unchanged_inputs (test_simulator.SimulatorTests.test_valid_actions_and_unchanged_inputs) ... ok
+test_validator_replays_and_checks_goal (test_simulator.SimulatorTests.test_validator_replays_and_checks_goal) ... ok
+
+----------------------------------------------------------------------
+Ran 24 tests in 0.021s
+
+OK
+```
+
+The 24 tests are 11 simulator/validation tests plus 13 planner and bonus-scenario tests. There are no skips.
+
+### Public scenario runs
+
+```text
+$ python -m htn_starter.runner <scenario>
+```
+
+| Scenario | Exit | Result |
+| --- | --- | --- |
+| `01_working_bridge` | 0 | `move_to_riverbank, cross_bridge, collect_supplies, cross_bridge, move_to_camp` |
+| `02_bridge_repair` | 0 | `move_to_riverbank, repair_bridge, cross_bridge, collect_supplies, cross_bridge, move_to_camp` |
+| `03_new_raft` | 0 | `move_to_riverbank, build_raft, cross_raft, collect_supplies, cross_raft, move_to_camp` |
+| `04_insufficient_rope` | 0 | `Planner reported failure (None).` (expected impossible) |
+| `05_camp_store` | 0 | `gather_materials, move_to_riverbank, repair_bridge, cross_bridge, collect_supplies, cross_bridge, move_to_camp` |
+| `06_no_rope` | 0 | `Planner reported failure (None).` (expected impossible) |
+| `07_existing_raft` | 0 | `move_to_riverbank, cross_raft, collect_supplies, cross_raft, move_to_camp` |
+
+### Bonus scenario runs
+
+| Scenario | Expected | Exit | Result |
+| --- | --- | --- | --- |
+| `08_store_split_impossible` | Unsolvable | 0 | `Planner reported failure (None).` |
+| `09_raft_stranded_on_island` | Unsolvable | 0 | `Planner reported failure (None).` |
+| `10_store_surplus_repair` | Solvable | 0 | `gather_materials, move_to_riverbank, repair_bridge, cross_bridge, collect_supplies, cross_bridge, move_to_camp` |
+| `11_return_from_island_collected` | Solvable | 0 | `cross_bridge, move_to_camp` |
+| `12_store_raft_roundtrip` | Solvable | 0 | `gather_materials, move_to_riverbank, build_raft, cross_raft, collect_supplies, cross_raft, move_to_camp` |
+| `13_bridge_preferred` | Solvable | 0 | `move_to_riverbank, cross_bridge, collect_supplies, cross_bridge, move_to_camp` |
+| `14_repair_mission_store` | Unsolvable for supplies | 0 | `Planner reported failure (None).` |
+
+### Second mission runs
+
+```text
+$ python -m htn_starter.runner <scenario> --mission repair_bridge_and_return
+```
+
+| Scenario | Exit | Result |
+| --- | --- | --- |
+| `02_bridge_repair` | 0 | `move_to_riverbank, repair_bridge, move_to_camp` |
+| `05_camp_store` | 0 | `gather_materials, move_to_riverbank, repair_bridge, move_to_camp` |
+| `14_repair_mission_store` | 0 | `gather_materials, move_to_riverbank, repair_bridge, move_to_camp` |
+
+### Greedy comparison
+
+```text
+$ python -c "<greedy comparison script>"
+scenarios/02_bridge_repair.json
+  HTN   : ['move_to_riverbank', 'repair_bridge', 'cross_bridge', 'collect_supplies', 'cross_bridge', 'move_to_camp']
+  GREEDY: None
+  HTN backtracks: 2
+  GREEDY backtracks: 3
+scenarios_extra/10_store_surplus_repair.json
+  HTN   : ['gather_materials', 'move_to_riverbank', 'repair_bridge', 'cross_bridge', 'collect_supplies', 'cross_bridge', 'move_to_camp']
+  GREEDY: None
+  HTN backtracks: 2
+  GREEDY backtracks: 3
+```
+
+Both greedy runs commit to the raft method, consume the only rope, fail at `collect_supplies`, and stop. The HTN planner backtracks to bridge repair and succeeds. The greedy backtrack count records failure unwinding; it does not try the next method.
+
+### Demonstration
+
+```text
+$ python -m htn_starter.demo
+...
+After gather_materials:
+Location: camp | Inventory: 1 wood, 2 rope
+...
+After build_raft:
+Location: riverbank | Inventory: 0 wood, 1 rope
+Camp store: 0 wood, 0 rope | Bridge: broken
+Raft: riverbank | Supplies: not collected
+
+After cross_raft:
+Location: island | Inventory: 0 wood, 1 rope
+...
+The raft moved with us. One rope remains; this demo stops before collection.
+Each successful action returned a new state; earlier states are unchanged.
+```
+
+### Runner help
+
+```text
+$ python -m htn_starter.runner --help
+usage: python.exe -m htn_starter.runner [-h]
+                                        [--mission {retrieve_supplies,repair_bridge_and_return}]
+                                        [scenario]
+...
+```
+
 ## Public scenarios
 
 All begin at camp without collected supplies. The store is empty and no raft exists except where stated.
