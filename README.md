@@ -189,38 +189,6 @@ $ python -m htn_starter.runner <scenario> --mission repair_bridge_and_return
 
 ```
 
-
-
-### Demonstration
-
-```text
-$ python -m htn_starter.demo
-...
-After gather_materials:
-Location: camp | Inventory: 1 wood, 2 rope
-...
-After build_raft:
-Location: riverbank | Inventory: 0 wood, 1 rope
-Camp store: 0 wood, 0 rope | Bridge: broken
-Raft: riverbank | Supplies: not collected
-
-After cross_raft:
-Location: island | Inventory: 0 wood, 1 rope
-...
-The raft moved with us. One rope remains; this demo stops before collection.
-Each successful action returned a new state; earlier states are unchanged.
-```
-
-### Runner help
-
-```text
-$ python -m htn_starter.runner --help
-usage: python.exe -m htn_starter.runner [-h]
-                                        [--mission {retrieve_supplies,repair_bridge_and_return}]
-                                        [scenario]
-...
-```
-
 ## Public scenarios
 
 All begin at camp without collected supplies. The store is empty and no raft exists except where stated.
