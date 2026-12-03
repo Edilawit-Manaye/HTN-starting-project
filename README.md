@@ -186,23 +186,10 @@ $ python -m htn_starter.runner <scenario> --mission repair_bridge_and_return
 | `05_camp_store` | 0 | `gather_materials, move_to_riverbank, repair_bridge, move_to_camp` |
 | `14_repair_mission_store` | 0 | `gather_materials, move_to_riverbank, repair_bridge, move_to_camp` |
 
-### Greedy comparison
 
-```text
-$ python -c "<greedy comparison script>"
-scenarios/02_bridge_repair.json
-  HTN   : ['move_to_riverbank', 'repair_bridge', 'cross_bridge', 'collect_supplies', 'cross_bridge', 'move_to_camp']
-  GREEDY: None
-  HTN backtracks: 2
-  GREEDY backtracks: 3
-scenarios_extra/10_store_surplus_repair.json
-  HTN   : ['gather_materials', 'move_to_riverbank', 'repair_bridge', 'cross_bridge', 'collect_supplies', 'cross_bridge', 'move_to_camp']
-  GREEDY: None
-  HTN backtracks: 2
-  GREEDY backtracks: 3
 ```
 
-Both greedy runs commit to the raft method, consume the only rope, fail at `collect_supplies`, and stop. The HTN planner backtracks to bridge repair and succeeds. The greedy backtrack count records failure unwinding; it does not try the next method.
+
 
 ### Demonstration
 
