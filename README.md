@@ -187,7 +187,7 @@ $ python -m htn_starter.runner <scenario> --mission repair_bridge_and_return
 | `14_repair_mission_store` | 0 | `gather_materials, move_to_riverbank, repair_bridge, move_to_camp` |
 
 
-```
+
 
 ## Public scenarios
 
